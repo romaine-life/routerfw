@@ -25,7 +25,7 @@ import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 ## Using it
 
 ```text
-require github.com/romaine-life/routerfw v0.1.0
+require forgejo.romaine.life/romaine-life/routerfw v0.1.0
 ```
 
 ## Testing
