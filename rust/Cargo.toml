@@ -2,7 +2,30 @@
 name = "routerfw"
 version = "0.1.0"
 edition = "2024"
-description = "The Rust crate for routerfw, beside the Go package, which it takes over a part at a time (ATT-52)"
+description = "Installs and checks Asuswrt-Merlin on the ASUS RT-BE88U and holds the home names file, as the Go package does"
 license = "MIT"
 repository = "https://forgejo.romaine.life/romaine-life/routerfw"
 publish = false
+
+[dependencies]
+# The release archive, read as Go's archive/zip reads it (gozip.rs): its checksums, and
+# its deflated entries inflated.
+crc32fast = "1.5"
+flate2 = "1.1"
+# The firmware record read and written as Go's encoding/json does. Pinned to the commit on
+# gojson's ATT-99-rust branch until its first tag exists (ATT-99).
+gojson = { git = "https://forgejo.romaine.life/romaine-life/gojson", rev = "e2c17376b385ba1ee4bd14f56e14b067f43d1089" }
+# The download page and the release, over slow, lossy links as every home call is.
+netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.10.9"
+# Go's %q prints what Unicode calls printable as it is.
+unicode-general-category = "1.1.0"
+
+[dev-dependencies]
+# The comparison with Go reads the cases the Go wrote (compare.rs).
+base64 = "0.22"
+# The tests build archives as Go's tests do with archive/zip's writer.
+zip = { version = "9.0.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+serde_json = "1.0.154"
