@@ -331,11 +331,20 @@ dependencies = [
 [[package]]
 name = "gojson"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/gojson?rev=e2c17376b385ba1ee4bd14f56e14b067f43d1089#e2c17376b385ba1ee4bd14f56e14b067f43d1089"
+source = "git+https://forgejo.romaine.life/romaine-life/gojson?tag=v0.1.0#def8d9d9c4c131876fff612f879ad99a5e05a18e"
 dependencies = [
  "base64",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "gotime"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/gotime?tag=v0.1.0#7cf4f2a2d1b68b727304831c3c9d65e0103ecba5"
+dependencies = [
+ "gojson",
+ "serde",
 ]
 
 [[package]]
@@ -782,6 +791,7 @@ dependencies = [
  "crc32fast",
  "flate2",
  "gojson",
+ "gotime",
  "netclient",
  "regex",
  "serde",

@@ -12,9 +12,10 @@ publish = false
 # its deflated entries inflated.
 crc32fast = "1.5"
 flate2 = "1.1"
-# The firmware record read and written as Go's encoding/json does. Pinned to the commit on
-# gojson's ATT-99-rust branch until its first tag exists (ATT-99).
-gojson = { git = "https://forgejo.romaine.life/romaine-life/gojson", rev = "e2c17376b385ba1ee4bd14f56e14b067f43d1089" }
+# The firmware record read and written as Go's encoding/json does.
+gojson = { git = "https://forgejo.romaine.life/romaine-life/gojson", tag = "v0.1.0" }
+# A firmware trial's and result's stamps, as Go's time.Time reads and writes them.
+gotime = { git = "https://forgejo.romaine.life/romaine-life/gotime", tag = "v0.1.0" }
 # The download page and the release, over slow, lossy links as every home call is.
 netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
 regex = "1.13.2"

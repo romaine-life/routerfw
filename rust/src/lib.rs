@@ -22,7 +22,6 @@ use std::fmt;
 
 mod bootstate;
 mod firmware;
-mod gotime;
 mod gozip;
 mod names;
 mod quote;

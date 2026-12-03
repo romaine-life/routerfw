@@ -4,11 +4,9 @@
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use gojson::Json;
-
 use crate::bootstate::{BootState, other, parse_boot_state, permanent};
-use crate::gotime::Time;
 use crate::{Error, ShellError};
+use gotime::Time;
 
 /// Where the agent, its state and the home names live on the router: /jffs survives
 /// reboots and firmware installs.
@@ -85,63 +83,10 @@ pub fn read_state(sh: &mut dyn Shell) -> Result<State, Error> {
 }
 
 /// The record as Go's `json.Unmarshal` reads it into a `State`: a malformed text first, then
-/// a stamp `time.Time` refuses (which stops Go's decoding wherever it comes), then the first
-/// value of the wrong type.
+/// a stamp `time.Time` refuses (which stops Go's decoding wherever it comes, gotime's
+/// `Decode` doing the same through gojson), then the first value of the wrong type.
 pub fn decode_state(data: &[u8]) -> Result<State, String> {
-    let v = Json::parse(data).map_err(|e| e.to_string())?;
-    if let Some(e) = time_error(&v) {
-        return Err(e);
-    }
     gojson::unmarshal::<State>(data).map_err(|e| e.to_string())
-}
-
-/// The first stamp, in the order Go's decoder meets them, that `Time.UnmarshalJSON` refuses.
-fn time_error(v: &Json) -> Option<String> {
-    let Json::Object(top) = v else { return None };
-    for (k, val) in top {
-        let stamp = match field(k, &["trial", "last", "rejected"]) {
-            Some("trial") => "started",
-            Some("last") => "at",
-            _ => continue,
-        };
-        let fields: &[&str] = if stamp == "started" {
-            &["version", "from", "slot", "started"]
-        } else {
-            &["outcome", "version", "detail", "at"]
-        };
-        let Json::Object(inner) = val else { continue };
-        for (k, t) in inner {
-            if field(k, fields) != Some(stamp) {
-                continue;
-            }
-            match t {
-                Json::Null => {}
-                Json::String(s) => {
-                    if let Err(e) = Time::parse_rfc3339(s) {
-                        return Some(e);
-                    }
-                }
-                _ => return Some("Time.UnmarshalJSON: input is not a JSON string".to_string()),
-            }
-        }
-    }
-    None
-}
-
-/// The field a key fills, as Go's decoder (and gojson's) match it: by its name exactly,
-/// else in any case.
-fn field<'a>(key: &str, fields: &[&'a str]) -> Option<&'a str> {
-    let fold = |c: char| match c {
-        '\u{212A}' => 'k',
-        '\u{017F}' => 's',
-        c => c.to_ascii_lowercase(),
-    };
-    fields.iter().find(|f| **f == key).copied().or_else(|| {
-        fields
-            .iter()
-            .find(|f| f.chars().map(fold).eq(key.chars().map(fold)))
-            .copied()
-    })
 }
 
 /// Replaces the record whole.
@@ -229,7 +174,7 @@ pub fn stage(
         version: version.to_string(),
         from: from.to_string(),
         slot: next,
-        started: Time::now_utc(),
+        started: Time::now(),
     };
     let mut s = match read_state(sh) {
         Ok(s) => s,
@@ -412,7 +357,7 @@ fn reject(sh: &mut dyn Shell, mut s: State, why: &str) -> Result<(), Error> {
 }
 
 fn record(sh: &mut dyn Shell, mut s: State, mut r: InstallResult) -> Result<(), Error> {
-    r.at = Time::now_utc();
+    r.at = Time::now();
     s.trial = None;
     s.last = Some(r);
     write_state(sh, &s)
@@ -429,7 +374,7 @@ pub fn failed(sh: &mut dyn Shell, version: &str, err: &dyn std::fmt::Display) ->
         outcome: "failed".to_string(),
         version: version.to_string(),
         detail: err.to_string(),
-        at: Time::now_utc(),
+        at: Time::now(),
     });
     write_state(sh, &s)
 }

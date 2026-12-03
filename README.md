@@ -56,8 +56,6 @@ Where it differs from the Go:
 - The release archive is read by a port of Go's `archive/zip` reader; a corrupt deflate
   stream fails as `flate: corrupt deflate stream`, where Go names the offset
   (`flate: corrupt input before offset 5`).
-- A stamp in the firmware record written with JSON escapes (`"2026-…"`) is read
-  unescaped; Go's `time.Time` reads the escapes as they are and refuses it.
 - Text is UTF-8 (`&str`); Go's strings may carry bytes that aren't.
 
 ### Comparing with the Go

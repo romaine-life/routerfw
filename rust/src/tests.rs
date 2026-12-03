@@ -509,13 +509,13 @@ fn the_record_is_written_as_go_writes_it() {
             version: "3006_102.9_0".into(),
             from: "3006_102_39451".into(),
             slot: 1,
-            started: Time::parse_rfc3339("2026-11-14T08:01:02.5+01:00").unwrap(),
+            started: gotime::parse(gotime::RFC3339, "2026-11-14T08:01:02.5+01:00").unwrap(),
         }),
         last: Some(InstallResult {
             outcome: "failed".into(),
             version: "<v>".into(),
             detail: String::new(),
-            at: Time::parse_rfc3339("2026-11-14T07:00:00Z").unwrap(),
+            at: gotime::parse(gotime::RFC3339, "2026-11-14T07:00:00Z").unwrap(),
         }),
         rejected: vec![],
     };
@@ -550,4 +550,14 @@ fn a_stamp_go_refuses_stops_the_read() {
     ] {
         assert_eq!(decode_state(text.as_bytes()).unwrap_err(), want, "{text}");
     }
+    // A stamp written with a JSON escape: Go's time.Time reads the escape as written and
+    // refuses it, quoting it (what Go 1.26 printed for the same record).
+    let b = char::from(92);
+    let text = format!(r#"{{"last": {{"at": "2026-11-14T07:00:00{b}u005a"}}}}"#);
+    assert_eq!(
+        decode_state(text.as_bytes()).unwrap_err(),
+        format!(
+            r#"parsing time "2026-11-14T07:00:00{b}{b}u005a" as "2006-01-02T15:04:05Z07:00": cannot parse "{b}{b}u005a" as "Z07:00""#
+        )
+    );
 }
