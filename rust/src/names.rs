@@ -5,7 +5,7 @@ use std::fmt;
 use std::net::Ipv4Addr;
 
 use crate::Error;
-use crate::quote::quote;
+use gostrings::strconv::quote;
 
 /// The hosts file of home names the router's dnsmasq reads (addn-hosts, from
 /// [`DNSMASQ_ADD`]) and rereads on SIGHUP.

@@ -24,7 +24,6 @@ mod bootstate;
 mod firmware;
 mod gozip;
 mod names;
-mod quote;
 mod release;
 
 #[cfg(test)]

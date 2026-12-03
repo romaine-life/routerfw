@@ -18,11 +18,11 @@ gojson = { git = "https://forgejo.romaine.life/romaine-life/gojson", tag = "v0.1
 gotime = { git = "https://forgejo.romaine.life/romaine-life/gotime", tag = "v0.1.0" }
 # The download page and the release, over slow, lossy links as every home call is.
 netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
+# Go's %q (strconv.Quote), for the names and lines routerfw's errors quote (ATT-113).
+gostrings = { git = "https://forgejo.romaine.life/romaine-life/gostrings", tag = "v0.1.2" }
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 sha2 = "0.10.9"
-# Go's %q prints what Unicode calls printable as it is.
-unicode-general-category = "1.1.0"
 
 [dev-dependencies]
 # The comparison with Go reads the cases the Go wrote (compare.rs).

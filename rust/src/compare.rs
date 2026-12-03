@@ -9,9 +9,9 @@ use std::net::Ipv4Addr;
 use base64::Engine;
 use serde_json::Value;
 
-use crate::quote::quote;
 use crate::tests::FakeRouter;
 use crate::*;
+use gostrings::strconv::quote;
 
 fn dir() -> Option<String> {
     std::env::var("CMP_DIR").ok().filter(|d| !d.is_empty())
@@ -164,7 +164,7 @@ fn normalize(s: &str) -> String {
 
 /// Go's `%q` of a `[]string`.
 fn quotes(xs: &[String]) -> String {
-    let q: Vec<String> = xs.iter().map(|x| quote(x)).collect();
+    let q: Vec<String> = xs.iter().map(quote).collect();
     format!("[{}]", q.join(" "))
 }
 
@@ -241,7 +241,7 @@ fn firmware_as_go() {
             f.booted,
             f.reboot,
             bools(&f.committed),
-            quote(&normalize(&f.state))
+            quote(normalize(&f.state))
         )
     });
 }
