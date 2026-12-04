@@ -341,15 +341,16 @@ dependencies = [
 [[package]]
 name = "gostrings"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.2#70457d018fb37bd80b4824fad020b5eeaea68c83"
+source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.4#0cfa9cbfa783b97826a1e70c20c684c9e9447a2b"
 
 [[package]]
 name = "gotime"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/gotime?tag=v0.1.0#7cf4f2a2d1b68b727304831c3c9d65e0103ecba5"
+source = "git+https://forgejo.romaine.life/romaine-life/gotime?tag=v0.1.4#657c0f544bc2d0b0f573177f0918afcd062a5a9f"
 dependencies = [
  "gojson",
  "serde",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -657,12 +658,13 @@ dependencies = [
 [[package]]
 name = "netclient"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.2#7b62d89d98a4e7c02f275f8962172e9ebc67fbac"
+source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.7#8cc24607980aba381644696b4cdb00df1f3e7e3a"
 dependencies = [
  "bytes",
  "fastrand",
  "flate2",
  "futures",
+ "gostrings",
  "http",
  "http-body-util",
  "hyper",

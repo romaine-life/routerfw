@@ -15,11 +15,11 @@ flate2 = "1.1"
 # The firmware record read and written as Go's encoding/json does.
 gojson = { git = "https://forgejo.romaine.life/romaine-life/gojson", tag = "v0.1.0" }
 # A firmware trial's and result's stamps, as Go's time.Time reads and writes them.
-gotime = { git = "https://forgejo.romaine.life/romaine-life/gotime", tag = "v0.1.0" }
+gotime = { git = "https://forgejo.romaine.life/romaine-life/gotime", tag = "v0.1.4" }
 # The download page and the release, over slow, lossy links as every home call is.
-netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
+netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.7" }
 # Go's %q (strconv.Quote), for the names and lines routerfw's errors quote (ATT-113).
-gostrings = { git = "https://forgejo.romaine.life/romaine-life/gostrings", tag = "v0.1.2" }
+gostrings = { git = "https://forgejo.romaine.life/romaine-life/gostrings", tag = "v0.1.4" }
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 sha2 = "0.10.9"
