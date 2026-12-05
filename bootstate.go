@@ -9,7 +9,7 @@
 // running it, has reached the internet and resolved a public name.
 //
 // It is public because router, router-agent and homesvc, which writes the home names,
-// are in their own repositories (romaine-life/router, romaine-life/homesvc; AHT-254).
+// are in their own repositories (ordos/router, ordos/homesvc; AHT-254).
 package routerfw
 
 import (

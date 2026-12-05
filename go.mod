@@ -1,3 +1,3 @@
-module forgejo.romaine.life/romaine-life/routerfw
+module forgejo.romaine.life/ordos/routerfw
 
 go 1.26.1
