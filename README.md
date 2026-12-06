@@ -28,17 +28,12 @@ import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 
 ## Using it
 
-```text
-require forgejo.romaine.life/ordos/routerfw v0.1.0
-```
-
-## The Rust crate
-
-`rust/` holds the same package in Rust
+`rust/` holds the package in Rust
 ([ATT-89](https://openproject.home.romaine.life/wp/ATT-89), under
 [ATT-52](https://openproject.home.romaine.life/wp/ATT-52)): every function, constant and error
-as the Go has them, for the Rust router and homesvc. The Go stays until its last Go user has
-converted.
+as the Go package had them, for the Rust router and homesvc. The Go package went with
+[ORD-50](https://openproject.home.romaine.life/wp/ORD-50), once no Go program imported it;
+v0.1.6 is the last tag with it.
 
 ```toml
 routerfw = { git = "https://forgejo.romaine.life/ordos/routerfw", tag = "<the latest release tag>" }
@@ -64,14 +59,15 @@ Where it differs from the Go:
 
 ### Comparing with the Go
 
-`compare_test.go` and `rust/src/compare.rs` run the same generated cases through both and
+`compare_test.go` at v0.1.6 and `rust/src/compare.rs` run the same generated cases through both and
 compare every answer: names, names files, boot-state reports, download pages, archives
 (whole, truncated, corrupted, with duplicate and odd entry names), firmware records and the
 firmware steps against a fake router, failing each shell command in turn. They run only when
-`CMP_DIR` names an empty folder:
+`CMP_DIR` names an empty folder; the Go's side runs in a checkout of v0.1.6:
 
 ```text
-CMP_DIR=<folder> go test -run TestCompare .
+git worktree add ../routerfw-go v0.1.6
+(cd ../routerfw-go && CMP_DIR=<folder> go test -run TestCompare .)
 CMP_DIR=<folder> cargo test compare -- --nocapture --test-threads 1
 ```
 
@@ -80,13 +76,9 @@ streams' wording (above).
 
 ## Testing
 
-`go test ./...` and `cargo test`, against recorded router output and a fake shell; no
-router is touched.
+`cargo test`, against recorded router output and a fake shell; no router is touched.
 
 ## Shipping
 
-A library: the `release-module` topic in
-[pipeline-templates](https://forgejo.romaine.life/romaine-life/pipeline-templates)' `fleet.json`
-tags each merge that changes the code, and every fleet repository whose `go.mod` requires it
-gets a take-up. Forgejo pushes it to its public GitHub copy, which `proxy.golang.org` serves to
-builds outside CI.
+A library: the `release-module` topic tags each merge that changes the code, and a user takes
+the crate by that tag.
