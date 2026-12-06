@@ -25,8 +25,5 @@ serde = { version = "1.0.229", features = ["derive"] }
 sha2 = "0.10.9"
 
 [dev-dependencies]
-# The comparison with Go reads the cases the Go wrote (compare.rs).
-base64 = "0.22"
 # The tests build archives as Go's tests do with archive/zip's writer.
 zip = { version = "9.0.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-serde_json = "1.0.154"
