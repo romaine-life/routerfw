@@ -29,9 +29,6 @@ mod release;
 #[cfg(test)]
 mod tests;
 
-#[cfg(test)]
-mod compare;
-
 pub use bootstate::{BootState, once, other, parse_boot_state, permanent};
 pub use firmware::{
     DIR, InstallResult, STATE_FILE, Shell, State, Step, Trial, commit, decide, decode_state,

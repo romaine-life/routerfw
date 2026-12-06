@@ -57,23 +57,6 @@ Where it differs from the Go:
   (`flate: corrupt input before offset 5`).
 - Text is UTF-8 (`&str`); Go's strings may carry bytes that aren't.
 
-### Comparing with the Go
-
-`compare_test.go` at v0.1.6 and `rust/src/compare.rs` run the same generated cases through both and
-compare every answer: names, names files, boot-state reports, download pages, archives
-(whole, truncated, corrupted, with duplicate and odd entry names), firmware records and the
-firmware steps against a fake router, failing each shell command in turn. They run only when
-`CMP_DIR` names an empty folder; the Go's side runs in a checkout of v0.1.6:
-
-```text
-git worktree add ../routerfw-go v0.1.6
-(cd ../routerfw-go && CMP_DIR=<folder> go test -run TestCompare .)
-CMP_DIR=<folder> cargo test compare -- --nocapture --test-threads 1
-```
-
-On 2026-12-03 (Go 1.26.4): 26,515 cases, every answer the same but three corrupt deflate
-streams' wording (above).
-
 ## Testing
 
 `cargo test`, against recorded router output and a fake shell; no router is touched.

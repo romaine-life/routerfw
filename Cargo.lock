@@ -838,7 +838,6 @@ dependencies = [
 name = "routerfw"
 version = "0.1.8"
 dependencies = [
- "base64",
  "crc32fast",
  "flate2",
  "gojson 0.1.0 (git+https://forgejo.romaine.life/ordos/gojson)",
@@ -847,7 +846,6 @@ dependencies = [
  "netclient",
  "regex",
  "serde",
- "serde_json",
  "sha2",
  "zip",
 ]
