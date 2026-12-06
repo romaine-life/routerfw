@@ -1,6 +1,6 @@
 [package]
 name = "routerfw"
-version = "0.1.0"
+version = "0.1.8"
 edition = "2024"
 description = "Installs and checks Asuswrt-Merlin on the ASUS RT-BE88U and holds the home names file, as the Go package does"
 license = "MIT"
@@ -13,13 +13,13 @@ publish = false
 crc32fast = "1.5"
 flate2 = "1.1"
 # The firmware record read and written as Go's encoding/json does.
-gojson = { git = "https://forgejo.romaine.life/ordos/gojson", tag = "v0.1.0" }
+gojson = { git = "https://forgejo.romaine.life/ordos/gojson" }
 # A firmware trial's and result's stamps, as Go's time.Time reads and writes them.
-gotime = { git = "https://forgejo.romaine.life/ordos/gotime", tag = "v0.1.5" }
+gotime = { git = "https://forgejo.romaine.life/ordos/gotime" }
 # The download page and the release, over slow, lossy links as every home call is.
-netclient = { git = "https://forgejo.romaine.life/ordos/netclient", tag = "v0.1.8" }
+netclient = { git = "https://forgejo.romaine.life/ordos/netclient" }
 # Go's %q (strconv.Quote), for the names and lines routerfw's errors quote (ATT-113).
-gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings", tag = "v0.1.4" }
+gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings" }
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 sha2 = "0.10.9"
