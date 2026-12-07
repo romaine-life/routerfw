@@ -1,8 +1,8 @@
 # routerfw
 
-> A library of [ordos](https://forgejo.romaine.life/ordos/ordos): ordos is its first consumer,
+> A library of [ordos](https://forgejo.romaine.life/ix/ix): ordos is its first consumer,
 > and what ordos needs decides a change here. Repositories outside ordos use it too, from
-> `forgejo.romaine.life/ordos/routerfw`; what they need comes second.
+> `forgejo.romaine.life/ix/routerfw`; what they need comes second.
 
 Installs and checks Asuswrt-Merlin on the ASUS RT-BE88U, from a home PC (`router firmware
 install`) or on the router itself (router-agent), and holds the home names file the router's
@@ -36,7 +36,7 @@ as the Go package had them, for the Rust router and homesvc. The Go package went
 v0.1.6 is the last tag with it.
 
 ```toml
-routerfw = { git = "https://forgejo.romaine.life/ordos/routerfw", tag = "<the latest release tag>" }
+routerfw = { git = "https://forgejo.romaine.life/ix/routerfw", tag = "<the latest release tag>" }
 ```
 
 | Go | Rust |
