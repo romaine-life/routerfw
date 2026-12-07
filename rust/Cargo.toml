@@ -18,8 +18,6 @@ gojson = { git = "https://forgejo.romaine.life/ix/gojson" }
 gotime = { git = "https://forgejo.romaine.life/ix/gotime" }
 # The download page and the release, over slow, lossy links as every home call is.
 netclient = { git = "https://forgejo.romaine.life/ix/netclient" }
-# Go's %q (strconv.Quote), for the names and lines routerfw's errors quote (ATT-113).
-gostrings = { git = "https://forgejo.romaine.life/ix/gostrings" }
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 sha2 = "0.10.9"

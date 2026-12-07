@@ -5,7 +5,6 @@ use std::fmt;
 use std::net::Ipv4Addr;
 
 use crate::Error;
-use gostrings::strconv::quote;
 
 /// The hosts file of home names the router's dnsmasq reads (addn-hosts, from
 /// [`DNSMASQ_ADD`]) and rereads on SIGHUP.
@@ -63,16 +62,10 @@ impl fmt::Display for Prefix {
 /// Refuses a name outside [`NAMES_DOMAIN`], or one that isn't a plain host name.
 pub fn check_name(name: &str) -> Result<(), Error> {
     let Some(rest) = name.strip_suffix(".romaine.life") else {
-        return Err(Error::new(format!(
-            "{} isn't under {NAMES_DOMAIN}",
-            quote(name)
-        )));
+        return Err(Error::new(format!("{name:?} isn't under {NAMES_DOMAIN}",)));
     };
     if !rest.split('.').all(label) {
-        return Err(Error::new(format!(
-            "{} isn't a plain host name",
-            quote(name)
-        )));
+        return Err(Error::new(format!("{name:?} isn't a plain host name",)));
     }
     Ok(())
 }
@@ -117,14 +110,13 @@ pub fn parse_names(text: &str, lan: Prefix) -> Result<BTreeMap<String, String>, 
         let f: Vec<&str> = line.split_whitespace().collect();
         if f.len() != 2 {
             return Err(Error::new(format!(
-                "line {n}: {} isn't an address and one name",
-                quote(line)
+                "line {n}: {line:?} isn't an address and one name",
             )));
         }
         if !parse_ipv4(f[0]).is_some_and(|ip| lan.contains(ip)) {
             return Err(Error::new(format!(
-                "line {n}: {} isn't an IPv4 address in {lan}",
-                quote(f[0])
+                "line {n}: {:?} isn't an IPv4 address in {lan}",
+                f[0],
             )));
         }
         if let Err(e) = check_name(f[1]) {
