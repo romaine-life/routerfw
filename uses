@@ -1,0 +1,17 @@
+# What ix/routerfw builds against (pipeline-templates suites/c/uses.mjs): the world's components,
+# and the outside libraries the world's list pins (ix/ix release/outside.pin). netclient fetches
+# the download page and the release, and readies mbedTLS for the image's SHA-256; PCRE2 (through
+# pcre2-world) reads bcm_bootstate's report and the download page; zlib (through zlib-world)
+# inflates the release archive and sums its entries; decl reads and writes the firmware record.
+ix/base
+ix/decl
+ix/netclient
+ix/platform
+# platform's core.h names logline's levels (enum logline_level) in its log calls, so routerfw
+# reads logline's header through it.
+ix/logline
+ix/pcre2-world
+ix/zlib-world
+mbedtls
+pcre2
+zlib
