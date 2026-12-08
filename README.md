@@ -88,7 +88,8 @@ Where it differs from the Go and the Rust:
 - A stamp a caller leaves empty is written empty (Go's zero time would be written as
   `0001-01-01T00:00:00Z`; a missing one is read as that).
 - A slot number past 2 in a boot state is no slot (the Rust's index panicked).
-- `healthy_within` waits its interval on a timed wait (platform has no public sleep).
+- `healthy_within` pauses between probes with `platform_retry_pause_ms`, platform's pause between
+  tries of an outside operation (the router has no event to wait on).
 
 ## Testing
 
