@@ -313,18 +313,8 @@ enum status routerfw_healthy_within(const struct routerfw_shell *sh, uint64_t wi
         if (r == status_ok || platform_timer_ms() > deadline) {
             return r;
         }
-        // platform keeps its sleep to itself, so a timed wait on a condition nothing signals
-        // stands in for the Rust's thread::sleep.
-        struct platform_mutex m;
-        struct platform_cond c;
-        platform_mutex_init(&m);
-        platform_cond_init(&c);
-        platform_mutex_lock(&m);
-        while (platform_cond_wait_ms(&c, &m, interval_ms)) {
-        }
-        platform_mutex_unlock(&m);
-        platform_cond_finish(&c);
-        platform_mutex_finish(&m);
+        // The router can't say when it is healthy, so the probe is tried again after a pause.
+        platform_retry_pause_ms(interval_ms);
     }
 }
 
