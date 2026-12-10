@@ -93,7 +93,7 @@ enum status routerfw_write_state(const struct routerfw_shell *sh, const struct r
     buf_init(&text, alloc_heap());
     buf_init(&b, alloc_heap());
     decl_json_write(&routerfw_state_decl, s, decl_json_pretty, &text);
-    routerfw_go_json(buf_str(&text), &b);
+    gotext_json_escape(buf_str(&text), &b);
     str input = buf_str(&b);
     bool ok = run_quiet(sh,
                         STR("mkdir -p " ROUTERFW_DIR " && cat > " ROUTERFW_STATE_FILE ".new && mv " ROUTERFW_STATE_FILE

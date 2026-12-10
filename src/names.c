@@ -41,7 +41,7 @@ enum status routerfw_check_name(str name, struct error *err) {
     if (name.len < suffix.len || !str_eq(str_slice(name, name.len - suffix.len, suffix.len), suffix)) {
         struct buf q;
         buf_init(&q, alloc_heap());
-        routerfw_quote(name, &q);
+        gotext_quote(name, &q);
         error_set(err, "%.*s isn't under " ROUTERFW_NAMES_DOMAIN, ROUTERFW_S(buf_str(&q)));
         buf_drop(&q);
         return status_failed;
@@ -58,7 +58,7 @@ enum status routerfw_check_name(str name, struct error *err) {
     if (!plain) {
         struct buf q;
         buf_init(&q, alloc_heap());
-        routerfw_quote(name, &q);
+        gotext_quote(name, &q);
         error_set(err, "%.*s isn't a plain host name", ROUTERFW_S(buf_str(&q)));
         buf_drop(&q);
         return status_failed;
@@ -196,7 +196,7 @@ enum status routerfw_parse_names(str text, struct routerfw_prefix lan, struct ro
         str f[2];
         buf_clear(&q);
         if (routerfw_fields(line, f, 2) != 2) {
-            routerfw_quote(line, &q);
+            gotext_quote(line, &q);
             error_set(err, "line %zu: %.*s isn't an address and one name", n, ROUTERFW_S(buf_str(&q)));
             result = status_failed;
             continue;
@@ -206,7 +206,7 @@ enum status routerfw_parse_names(str text, struct routerfw_prefix lan, struct ro
             struct buf net;
             buf_init(&net, alloc_heap());
             routerfw_prefix_text(lan, &net);
-            routerfw_quote(f[0], &q);
+            gotext_quote(f[0], &q);
             error_set(err, "line %zu: %.*s isn't an IPv4 address in %.*s", n, ROUTERFW_S(buf_str(&q)),
                       ROUTERFW_S(buf_str(&net)));
             buf_drop(&net);
