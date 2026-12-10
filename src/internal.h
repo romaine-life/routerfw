@@ -2,18 +2,11 @@
 #ifndef ROUTERFW_INTERNAL_H
 #define ROUTERFW_INTERNAL_H
 
+#include "gotext.h"
 #include "routerfw.h"
 
 // A str as printf's "%.*s" takes it.
 #define ROUTERFW_S(s) (int)(s).len, (s).ptr
-
-// Go's strconv.Quote (gostrings' quote in the Rust), appended to out.
-void routerfw_quote(str s, struct buf *out);
-
-// JSON text as Go's encoder writes its strings: <, >, & and U+2028 and U+2029 escaped (decl's
-// writer escapes only what serde_json does). They only stand inside strings, so the whole text is
-// gone over. Appended to out.
-void routerfw_go_json(str in, struct buf *out);
 
 // Go's strings.Fields over bytes that may not be UTF-8: split at Unicode white space, a byte that
 // isn't UTF-8 counting as no space. Up to max fields go in fields; the count of all is answered.
