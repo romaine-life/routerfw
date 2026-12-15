@@ -33,8 +33,8 @@ import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 [ORD-237](https://openproject.home.romaine.life/wp/ORD-237)). It replaced the Rust crate
 ([ATT-89](https://openproject.home.romaine.life/wp/ATT-89)), which is in this repository's history up
 to the port; the Go package went with [ORD-50](https://openproject.home.romaine.life/wp/ORD-50), and
-v0.1.6 is the last tag with it. A world component builds it in through Ammon, beside ix/base,
-ix/decl, ix/netclient, ix/platform, ix/pcre2-world and ix/zlib-world:
+v0.1.6 is the last tag with it. A world component builds it in through anvil/builder, beside
+ix/base, ix/decl, ix/netclient, ix/platform, ix/pcre2-world and ix/zlib-world:
 
 ```c
 #include "routerfw.h"
@@ -94,10 +94,7 @@ Where it differs from the Go and the Rust:
 ## Testing
 
 ```sh
-ammon . --name ix/routerfw --with ix/base=<checkout> --with ix/decl=<checkout> \
-    --with ix/netclient=<checkout> --with ix/platform=<checkout> --with ix/logline=<checkout> \
-    --with ix/pcre2-world=<checkout> --with ix/zlib-world=<checkout> \
-    --outside <ix/ix checkout>/release/outside.pin
+bootstrap test ix/routerfw=<this checkout>   # in an ix/ix checkout (ix.md §8.1)
 ```
 
 `test/routerfw_test.c` carries the Rust's tests, against recorded router output and a fake shell

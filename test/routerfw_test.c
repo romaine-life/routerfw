@@ -1,6 +1,6 @@
 // The Rust's tests (the Go package's, routerfw_test.go, carried over one for one, and the Rust's
 // own), and checks of what the C adds: the zip reader's refusals and the stamps' words.
-#include <ammon_test.h>
+#include <test_harness.h>
 
 #include <string.h>
 #include <zlib.h>
