@@ -33,7 +33,7 @@ import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 [ORD-237](https://openproject.home.romaine.life/wp/ORD-237)). It replaced the Rust crate
 ([ATT-89](https://openproject.home.romaine.life/wp/ATT-89)), which is in this repository's history up
 to the port; the Go package went with [ORD-50](https://openproject.home.romaine.life/wp/ORD-50), and
-v0.1.6 is the last tag with it. A world component builds it in through anvil/builder, beside
+v0.1.6 is the last tag with it. A world component builds it in through ix/builder, beside
 ix/base, ix/decl, ix/netclient, ix/platform, ix/pcre2-world and ix/zlib-world:
 
 ```c
