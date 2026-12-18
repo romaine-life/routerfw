@@ -1,6 +1,7 @@
 // Asuswrt-Merlin's current release for a model, fetched and checked against both its SHA-256s
 // (Go's release.go).
 #include <inttypes.h>
+#include "routerfw_doors.h"
 
 #include "internal.h"
 #include "pcre2_world.h"
@@ -144,7 +145,22 @@ STATUS static enum status get(struct netclient_client *client, str url, uint64_t
     struct netclient_request req = {.url = url, .headers = &agent, .header_count = 1};
     struct netclient_response *resp;
     struct netclient_error nerr;
-    if (netclient_send(client != nullptr ? client : netclient_shared(), &req, &resp, &nerr) != status_ok) {
+    // Merlin's page or SourceForge's image, through its door (doors.h), or a test's stand-in on loopback.
+    struct netclient_client *c = client != nullptr ? client : netclient_shared();
+    struct decl_door_test stand_in;
+    str rest;
+    enum status sent;
+    if (decl_door_stand_in(url, &stand_in)) {
+        sent = routerfw_door_merlin(&stand_in, c, &req, &resp, &nerr);
+    } else if (decl_door_fits(str_from(routerfw_door_merlin_far), url, &rest)) {
+        sent = routerfw_door_merlin(nullptr, c, &req, &resp, &nerr);
+    } else if (decl_door_fits(str_from(routerfw_door_sourceforge_far), url, &rest)) {
+        sent = routerfw_door_sourceforge(nullptr, c, &req, &resp, &nerr);
+    } else {
+        error_set(err, "%.*s: routerfw reaches only Merlin's download page and SourceForge (its doors)", ROUTERFW_S(url));
+        return status_failed;
+    }
+    if (sent != status_ok) {
         str why = netclient_error_text(&nerr);
         error_set(err, "%.*s", ROUTERFW_S(why));
         return status_failed;
