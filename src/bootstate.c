@@ -68,7 +68,7 @@ enum status routerfw_parse_boot_state(str out, struct routerfw_boot_state *s, st
     pcre2_code_free(commits_re);
     pcre2_general_context_free(gc);
     if (s->booted == 0 || s->reboot == 0 || commits != 2) {
-        str trimmed = routerfw_trim_space(out);
+        str trimmed = utf8_trim_space(out);
         error_set(err, "bcm_bootstate's report has no booted and reboot slot and two commit flags:\n%.*s",
                   ROUTERFW_S(trimmed));
         return status_failed;

@@ -76,7 +76,7 @@ enum status routerfw_read_state(const struct routerfw_shell *sh, struct routerfw
         return status_failed;
     }
     enum status result = status_ok;
-    if (routerfw_trim_space(buf_str(&out)).len != 0) {
+    if (utf8_trim_space(buf_str(&out)).len != 0) {
         struct error why;
         result = routerfw_decode_state(buf_str(&out), s, &why);
         if (result != status_ok) {
@@ -165,7 +165,7 @@ static void one_line(str out, const struct error *failed, struct buf *line) {
         buf_init(&s, alloc_heap());
         buf_put(&s, str_slice(buf_str(line), start, line->len - start));
         buf_format(&s, " (%s)", failed->text);
-        str trimmed = routerfw_trim_space(buf_str(&s));
+        str trimmed = utf8_trim_space(buf_str(&s));
         line->len = start;
         buf_put(line, trimmed);
         buf_drop(&s);
@@ -293,7 +293,7 @@ enum status routerfw_healthy(const struct routerfw_shell *sh, struct error *err)
     buf_drop(&out);
     ok = run(sh, STR("curl -sS -o /dev/null -m 20 -w '%{http_code}' https://" PROBE_HOST "/ 2>&1"), nullptr, &out,
              &why);
-    if (!ok || !str_eq(routerfw_trim_space(buf_str(&out)), STR("200"))) {
+    if (!ok || !str_eq(utf8_trim_space(buf_str(&out)), STR("200"))) {
         one_line(buf_str(&out), ok ? nullptr : &why, &line);
         error_set(err, "https://" PROBE_HOST "/ doesn't answer: %.*s", ROUTERFW_S(buf_str(&line)));
         buf_drop(&out);

@@ -1,4 +1,4 @@
-// Go's text helpers the package's words and files rely on: strings.Fields and TrimSpace, and
+// Go's text helpers the package's words and files rely on: strings.Fields, and
 // time.Time's stamps as UnmarshalJSON reads them, worded as its errors. Reading and writing the
 // stamps is ix/base's (base/dates.h); strconv.Quote and encoding/json's escapes are ix/gotext's.
 #include "base/dates.h"
@@ -8,29 +8,6 @@
 
 // ---- UTF-8
 
-// Go's unicode.IsSpace (the White_Space property).
-static bool is_space(uint32_t r) {
-    switch (r) {
-    case '\t':
-    case '\n':
-    case '\v':
-    case '\f':
-    case '\r':
-    case ' ':
-    case 0x85:
-    case 0xA0:
-    case 0x1680:
-    case 0x2028:
-    case 0x2029:
-    case 0x202F:
-    case 0x205F:
-    case 0x3000:
-        return true;
-    default:
-        return r >= 0x2000 && r <= 0x200A;
-    }
-}
-
 size_t routerfw_fields(str line, str *fields, size_t max) {
     size_t count = 0;
     bool in = false;
@@ -39,7 +16,7 @@ size_t routerfw_fields(str line, str *fields, size_t max) {
     while (at < line.len) {
         size_t from = at;
         uint32_t r = gotext_next_rune(line, &at);
-        bool space = !(r == 0xFFFD && at == from + 1 && (unsigned char)line.ptr[from] >= 0x80) && is_space(r);
+        bool space = !(r == 0xFFFD && at == from + 1 && (unsigned char)line.ptr[from] >= 0x80) && utf8_is_space(r);
         if (space && in) {
             if (count < max) {
                 fields[count] = str_slice(line, start, from - start);
@@ -67,7 +44,7 @@ void routerfw_join_fields(str s, struct buf *out) {
     while (at < s.len) {
         size_t from = at;
         uint32_t r = gotext_next_rune(s, &at);
-        bool space = !(r == 0xFFFD && at == from + 1 && (unsigned char)s.ptr[from] >= 0x80) && is_space(r);
+        bool space = !(r == 0xFFFD && at == from + 1 && (unsigned char)s.ptr[from] >= 0x80) && utf8_is_space(r);
         if (space) {
             in = false;
             continue;
@@ -79,33 +56,6 @@ void routerfw_join_fields(str s, struct buf *out) {
         any = true;
         buf_put(out, str_slice(s, from, at - from));
     }
-}
-
-str routerfw_trim_space(str s) {
-    size_t start = 0;
-    size_t end = s.len;
-    while (start < end) {
-        size_t at = start;
-        uint32_t r = gotext_next_rune(s, &at);
-        if (!is_space(r) || (r == 0xFFFD && at == start + 1)) {
-            break;
-        }
-        start = at;
-    }
-    // From the end: back over continuation bytes to a rune's start.
-    while (end > start) {
-        size_t begin = end - 1;
-        while (begin > start && ((unsigned char)s.ptr[begin] & 0xC0) == 0x80 && end - begin < 4) {
-            begin--;
-        }
-        size_t at = begin;
-        uint32_t r = gotext_next_rune(s, &at);
-        if (at != end || !is_space(r)) {
-            break;
-        }
-        end = begin;
-    }
-    return str_slice(s, start, end - start);
 }
 
 // ---- Stamps

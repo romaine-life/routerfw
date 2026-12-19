@@ -188,7 +188,7 @@ enum status routerfw_parse_names(str text, struct routerfw_prefix lan, struct ro
             continue;
         }
         n++;
-        str line = routerfw_trim_space(str_slice(text, start, i - start));
+        str line = utf8_trim_space(str_slice(text, start, i - start));
         start = i + 1;
         if (line.len == 0 || line.ptr[0] == '#') {
             continue;

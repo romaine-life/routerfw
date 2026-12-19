@@ -2,6 +2,7 @@
 #ifndef ROUTERFW_INTERNAL_H
 #define ROUTERFW_INTERNAL_H
 
+#include "base/utf8.h"
 #include "gotext.h"
 #include "routerfw.h"
 
@@ -14,9 +15,6 @@ size_t routerfw_fields(str line, str *fields, size_t max);
 
 // strings.Join(strings.Fields(s), " "), appended to out.
 void routerfw_join_fields(str s, struct buf *out);
-
-// Go's strings.TrimSpace.
-str routerfw_trim_space(str s);
 
 // Whether s is a stamp Go's time.Time.UnmarshalJSON takes, worded as its error when not.
 STATUS enum status routerfw_stamp_check(str s, struct error *err);
