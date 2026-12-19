@@ -15,7 +15,7 @@
 //   router's record of trials, results and rejected versions, read and written as Go's
 //   encoding/json does.
 // - Home names: routerfw_check_name, routerfw_render_names and routerfw_parse_names for the hosts
-//   file homesvc writes, and the dnsmasq line that reads it.
+//   file the NAS's homesvc writes, and the dnsmasq line that reads it.
 //
 // A call that can fail returns a status and fills a struct error, worded as the Go's, word for
 // word. What a call fills is the caller's: a record is given back with decl_drop, a struct buf

@@ -18,13 +18,12 @@ and resolved a public name.
   unpacking a release against both its sums, staging it to boot once and deciding a trial,
   `RunningVersion`, `ParseBootState` and `Other` for the slots, and `ReadState` and
   `WriteState` for the router's record of trials, results and rejected versions.
-- Home names: `CheckName`, `RenderNames` and `ParseNames` for the hosts file homesvc writes,
+- Home names: `CheckName`, `RenderNames` and `ParseNames` for the hosts file the NAS's homesvc writes,
   and the dnsmasq line that reads it.
 
 It was at-home-tools' `routerfw` package until shared packages got repositories of their own
 ([AGT-85](https://openproject.home.romaine.life/wp/AGT-85),
-[AHT-258](https://openproject.home.romaine.life/wp/AHT-258)); router, router-agent and homesvc
-import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
+[AHT-258](https://openproject.home.romaine.life/wp/AHT-258)); router and router-agent\nimport it (and homesvc did, until it left ix on 2026-12-19) ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 
 ## Using it
 
