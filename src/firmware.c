@@ -5,7 +5,7 @@
 
 #include "internal.h"
 #include "platform/core.h"
-#include "platform/thread.h"
+#include "retry.h"
 
 // bcm_flasher reboots itself when its filename contains linux.trx, bypassing our boot-once setup.
 // Give it a different name so stage owns the reboot.
@@ -305,17 +305,34 @@ enum status routerfw_healthy(const struct routerfw_shell *sh, struct error *err)
     return status_ok;
 }
 
+// One probe of routerfw_healthy for ix/retry, keeping its words: a failed check answers with the
+// last probe's own error, as the Go's HealthyWithin did, since the record keeps it as the reason.
+struct healthy_try {
+    const struct routerfw_shell *sh;
+    struct error last;
+};
+
+static enum retry_try try_healthy(void *context, uint32_t, struct error *err) {
+    struct healthy_try *h = context;
+    if (routerfw_healthy(h->sh, &h->last) == status_ok) {
+        return retry_done;
+    }
+    // The router can't say when it is healthy, so the probe is tried again after a pause.
+    error_set(err, "%s", h->last.text);
+    return retry_again;
+}
+
 enum status routerfw_healthy_within(const struct routerfw_shell *sh, uint64_t within_ms, uint64_t interval_ms,
                                     struct error *err) {
-    uint64_t deadline = platform_timer_ms() + within_ms;
-    for (;;) {
-        enum status r = routerfw_healthy(sh, err);
-        if (r == status_ok || platform_timer_ms() > deadline) {
-            return r;
-        }
-        // The router can't say when it is healthy, so the probe is tried again after a pause.
-        platform_retry_pause_ms(interval_ms);
+    const struct retry_plan plan = {
+        .what = STR("the router's health"), .limit_ms = within_ms, .first_pause_ms = interval_ms, .steady = true};
+    struct healthy_try h = {.sh = sh};
+    struct error why;
+    if (retry_run(&plan, nullptr, try_healthy, &h, &why) != status_ok) {
+        error_set(err, "%s", h.last.text);
+        return status_failed;
     }
+    return status_ok;
 }
 
 enum routerfw_step routerfw_decide(const struct routerfw_state *s, const struct routerfw_boot_state *b) {

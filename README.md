@@ -34,7 +34,7 @@ import it ([AHT-254](https://openproject.home.romaine.life/wp/AHT-254)).
 ([ATT-89](https://openproject.home.romaine.life/wp/ATT-89)), which is in this repository's history up
 to the port; the Go package went with [ORD-50](https://openproject.home.romaine.life/wp/ORD-50), and
 v0.1.6 is the last tag with it. A world component builds it in through ix/builder, beside
-ix/base, ix/decl, ix/netclient, ix/platform, ix/pcre2-world and ix/zlib-world:
+ix/base, ix/decl, ix/netclient, ix/platform, ix/retry, ix/pcre2-world and ix/zlib-world:
 
 ```c
 #include "routerfw.h"
@@ -68,9 +68,9 @@ if (routerfw_stage(&sh, buf_str(&image), buf_str(&r.version), running, nullptr, 
 The release page is matched with PCRE2 (ix/pcre2-world), with Go's `\s` and `\d` spelled out as the
 ASCII classes they are in Go. The archive is read by a port of Go's `archive/zip` reader
 (`src/gozip.c`), inflating through zlib (ix/zlib-world, its memory through the world's allocator);
-SHA-256 is mbedTLS's PSA. The record is written as Go's `json.MarshalIndent` writes it, with
-`<`, `>` and `&` escaped, and a stamp is checked as Go's `time.Time.UnmarshalJSON` checks it, in its
-words.
+SHA-256 is ix/base's. The record is written as Go's `json.MarshalIndent` writes it, with
+`<`, `>` and `&` escaped, and a stamp is read and written by ix/base (`base/dates.h`) and, when it
+isn't one, worded as Go's `time.Time.UnmarshalJSON` words it. The health check is tried again through ix/retry.
 
 Where it differs from the Go and the Rust:
 
@@ -88,8 +88,9 @@ Where it differs from the Go and the Rust:
 - A stamp a caller leaves empty is written empty (Go's zero time would be written as
   `0001-01-01T00:00:00Z`; a missing one is read as that).
 - A slot number past 2 in a boot state is no slot (the Rust's index panicked).
-- `healthy_within` pauses between probes with `platform_retry_pause_ms`, platform's pause between
-  tries of an outside operation (the router has no event to wait on).
+- `healthy_within` tries the probe again through ix/retry's `retry_run`, a steady pause of the
+  interval within the time given (the router has no event to wait on), and fails in the last
+  probe's own words, which the record keeps as the reason.
 
 ## Testing
 

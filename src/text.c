@@ -1,9 +1,7 @@
 // Go's text helpers the package's words and files rely on: strings.Fields and TrimSpace, and
-// time.Time's stamps as UnmarshalJSON reads and MarshalJSON writes them; and the image's SHA-256.
-// strconv.Quote and encoding/json's string escapes are ix/gotext's.
-#include <inttypes.h>
-#include <psa/crypto.h>
-
+// time.Time's stamps as UnmarshalJSON reads them, worded as its errors. Reading and writing the
+// stamps is ix/base's (base/dates.h); strconv.Quote and encoding/json's escapes are ix/gotext's.
+#include "base/dates.h"
 #include "internal.h"
 #include "platform/core.h"
 #include "platform/system.h"
@@ -130,8 +128,6 @@ static void time_quote(str s, struct buf *out) {
     buf_put_byte(out, '"');
 }
 
-#define RFC3339 "2006-01-02T15:04:05Z07:00"
-
 // A ParseError with no message: value read against layout element as element of the value.
 STATUS static enum status cannot_parse(str value, str value_elem, const char *layout_elem, struct error *err) {
     struct buf b;
@@ -139,7 +135,7 @@ STATUS static enum status cannot_parse(str value, str value_elem, const char *la
     buf_put(&b, STR("parsing time "));
     time_quote(value, &b);
     buf_put(&b, STR(" as "));
-    time_quote(STR(RFC3339), &b);
+    time_quote(STR(DATE_RFC3339), &b);
     buf_put(&b, STR(": cannot parse "));
     time_quote(value_elem, &b);
     buf_put(&b, STR(" as "));
@@ -168,56 +164,8 @@ static bool digit(str s, size_t i) {
     return i < s.len && s.ptr[i] >= '0' && s.ptr[i] <= '9';
 }
 
-static bool leap(int64_t year) {
-    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-}
-
-static int64_t days_in(int64_t month, int64_t year) {
-    switch (month) {
-    case 2:
-        return leap(year) ? 29 : 28;
-    case 4:
-    case 6:
-    case 9:
-    case 11:
-        return 30;
-    default:
-        return 31;
-    }
-}
-
 static int64_t num2(str s, size_t i) {
     return (s.ptr[i] - '0') * 10 + (s.ptr[i + 1] - '0');
-}
-
-// Go's parseRFC3339, the strict fast path UnmarshalJSON tries first.
-static bool strict(str s) {
-    if (s.len < 20 || !digit(s, 0) || !digit(s, 1) || !digit(s, 2) || !digit(s, 3) || s.ptr[4] != '-' ||
-        !digit(s, 5) || !digit(s, 6) || s.ptr[7] != '-' || !digit(s, 8) || !digit(s, 9) || s.ptr[10] != 'T' ||
-        !digit(s, 11) || !digit(s, 12) || s.ptr[13] != ':' || !digit(s, 14) || !digit(s, 15) || s.ptr[16] != ':' ||
-        !digit(s, 17) || !digit(s, 18)) {
-        return false;
-    }
-    int64_t year = num2(s, 0) * 100 + num2(s, 2);
-    int64_t month = num2(s, 5);
-    int64_t day = num2(s, 8);
-    if (month < 1 || month > 12 || day < 1 || day > days_in(month, year) || num2(s, 11) >= 24 ||
-        num2(s, 14) >= 60 || num2(s, 17) >= 60) {
-        return false;
-    }
-    size_t i = 19;
-    if (i + 1 < s.len && s.ptr[i] == '.' && digit(s, i + 1)) {
-        i++;
-        while (digit(s, i)) {
-            i++;
-        }
-    }
-    str zone = str_slice(s, i, s.len - i);
-    if (zone.len == 1 && zone.ptr[0] == 'Z') {
-        return true;
-    }
-    return zone.len == 6 && (zone.ptr[0] == '+' || zone.ptr[0] == '-') && digit(zone, 1) && digit(zone, 2) &&
-           zone.ptr[3] == ':' && digit(zone, 4) && digit(zone, 5) && num2(zone, 1) < 24 && num2(zone, 4) < 60;
 }
 
 // Go's getnum: two digits when fixed, else one or two.
@@ -311,14 +259,15 @@ STATUS static enum status general(str s, struct error *err) {
     if (v.len > 0) {
         return parse_message(s, ": extra text: ", v, err);
     }
-    if (day < 1 || day > days_in(month, year)) {
+    if (day < 1 || day > date_month_days(year, (int)month)) {
         return parse_message(s, ": day out of range", (str){}, err);
     }
     return status_ok;
 }
 
 enum status routerfw_stamp_check(str s, struct error *err) {
-    if (strict(s)) {
+    struct date_moment m;
+    if (date_rfc3339_parse(s, &m)) {
         return status_ok;
     }
     if (general(s, err) != status_ok) {
@@ -334,68 +283,11 @@ enum status routerfw_stamp_check(str s, struct error *err) {
     if (s.ptr[s.len - 1] != 'Z') {
         return cannot_parse(s, str_slice(s, s.len - 6, 6), "Z07:00", err);
     }
-    return cannot_parse(s, s, RFC3339, err);
-}
-
-static int64_t floor_div(int64_t a, int64_t b) {
-    int64_t q = a / b;
-    return (a % b != 0 && (a < 0) != (b < 0)) ? q - 1 : q;
-}
-
-void routerfw_stamp_format(int64_t secs, uint32_t nanos, int32_t offset, struct buf *out) {
-    int64_t local = secs + offset;
-    int64_t days = floor_div(local, 86'400);
-    int64_t of_day = local - days * 86'400;
-    // Days since 1970-01-01 to a civil date (Howard Hinnant's civil_from_days).
-    int64_t z = days + 719'468;
-    int64_t era = floor_div(z, 146'097);
-    int64_t doe = z - era * 146'097;
-    int64_t yoe = (doe - doe / 1460 + doe / 36'524 - doe / 146'096) / 365;
-    int64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    int64_t mp = (5 * doy + 2) / 153;
-    int64_t day = doy - (153 * mp + 2) / 5 + 1;
-    int64_t month = mp < 10 ? mp + 3 : mp - 9;
-    int64_t year = yoe + era * 400 + (month <= 2 ? 1 : 0);
-    buf_format(out, "%04" PRId64 "-%02" PRId64 "-%02" PRId64 "T%02" PRId64 ":%02" PRId64 ":%02" PRId64, year, month,
-               day, of_day / 3600, of_day / 60 % 60, of_day % 60);
-    if (nanos != 0) {
-        char frac[16];
-        int n = snprintf(frac, sizeof frac, "%09u", (unsigned)nanos);
-        while (n > 0 && frac[n - 1] == '0') {
-            n--;
-        }
-        buf_put_byte(out, '.');
-        buf_put(out, (str){frac, (size_t)n});
-    }
-    if (offset == 0) {
-        buf_put_byte(out, 'Z');
-    } else {
-        int32_t east = offset < 0 ? -offset : offset;
-        buf_format(out, "%c%02d:%02d", offset < 0 ? '-' : '+', (int)(east / 3600), (int)(east / 60 % 60));
-    }
+    return cannot_parse(s, s, DATE_RFC3339, err);
 }
 
 void routerfw_stamp_now(struct buf *out) {
-    int64_t ns = platform_unix_ns();
-    int64_t secs = floor_div(ns, 1'000'000'000);
-    uint32_t nanos = (uint32_t)(ns - secs * 1'000'000'000);
-    routerfw_stamp_format(secs, nanos, platform_utc_offset(secs), out);
-}
-
-// ---- SHA-256
-
-void routerfw_sha256_hex(str data, struct buf *out) {
-    struct error err;
-    if (netclient_crypto_start(&err) != status_ok) {
-        fault("routerfw: %s", err.text);
-    }
-    uint8_t hash[32];
-    size_t len = 0;
-    psa_status_t done = psa_hash_compute(PSA_ALG_SHA_256, (const uint8_t *)data.ptr, data.len, hash, sizeof hash, &len);
-    if (done != PSA_SUCCESS || len != sizeof hash) {
-        fault("routerfw: psa_hash_compute: %d", (int)done);
-    }
-    for (size_t i = 0; i < sizeof hash; i++) {
-        buf_format(out, "%02x", hash[i]);
-    }
+    struct date_moment now = date_of_ns(platform_unix_ns());
+    now.offset = platform_utc_offset(now.unix);
+    date_format(out, now, DATE_RFC3339_NANO);
 }

@@ -25,11 +25,6 @@ STATUS enum status routerfw_stamp_check(str s, struct error *err);
 void routerfw_stamp_now(struct buf *out);
 // Go's zero time as it writes it.
 #define ROUTERFW_ZERO_STAMP "0001-01-01T00:00:00Z"
-// The stamp of Unix time secs and nanos at offset seconds east, as routerfw_stamp_now writes it.
-void routerfw_stamp_format(int64_t secs, uint32_t nanos, int32_t offset, struct buf *out);
-
-// Lowercase hex of data's SHA-256, through mbedTLS's PSA, appended to out.
-void routerfw_sha256_hex(str data, struct buf *out);
 
 // Go's archive/zip reader, as much of it as Unpack uses (src/gozip.c): fs.ReadFile(zip.NewReader
 // (archive), name). False with why in err; *opened false when the failure was opening the archive

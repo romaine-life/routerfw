@@ -3,6 +3,7 @@
 #include <inttypes.h>
 #include "routerfw_doors.h"
 
+#include "base/codec.h"
 #include "internal.h"
 #include "pcre2_world.h"
 
@@ -265,7 +266,8 @@ enum status routerfw_unpack(str archive, const struct routerfw_release *r, struc
         s = read_entry(&z, buf_str(&url), STR("sha256sum.sha256"), &sums, err);
     }
     if (s == status_ok) {
-        routerfw_sha256_hex(buf_str(&image), &got);
+        struct sha256_digest sum = sha256_str(buf_str(&image));
+        hex_encode(&got, (str){(const char *)sum.bytes, sizeof sum.bytes});
         if (!str_eq(buf_str(&got), buf_str(&r->sha256))) {
             error_set(err, "%.*s's SHA-256 is %.*s; " ROUTERFW_DOWNLOAD_PAGE " gives %.*s", ROUTERFW_S(image_name),
                       ROUTERFW_S(buf_str(&got)), ROUTERFW_S(buf_str(&r->sha256)));
